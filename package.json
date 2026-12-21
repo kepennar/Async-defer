@@ -17,7 +17,6 @@
     "lint": "tsdx lint",
     "prepare": "tsdx build"
   },
-  "peerDependencies": {},
   "husky": {
     "hooks": {
       "pre-commit": "tsdx lint"
@@ -33,10 +32,12 @@
   "author": "Kevin Pennarun",
   "module": "dist/async-defer.esm.js",
   "devDependencies": {
+    "@types/jest": "^25.2.3",
     "husky": "^9.1.7",
     "np": "^10.2.0",
     "tsdx": "^0.14.1",
     "tslib": "^2.0.1",
     "typescript": "^5.8.3"
-  }
+  },
+  "packageManager": "pnpm@12.30.1"
 }
