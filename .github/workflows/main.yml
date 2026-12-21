@@ -18,11 +18,8 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # Corepack ships with Node and installs the pnpm pinned in packageManager,
-      # which is faster than pnpm/action-setup. It must run before setup-node,
-      # whose pnpm cache step calls pnpm.
-      - name: Enable pnpm
-        run: corepack enable
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
 
       - name: Use Node 22
         uses: actions/setup-node@v4
