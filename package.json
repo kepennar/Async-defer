@@ -1,8 +1,25 @@
 {
+  "name": "async-defer",
   "version": "1.0.2",
   "license": "MIT",
-  "main": "dist/index.js",
-  "typings": "dist/index.d.ts",
+  "author": "Kevin Pennarun",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist",
     "src"
@@ -11,16 +28,16 @@
     "node": ">=10"
   },
   "scripts": {
-    "start": "tsdx watch",
-    "build": "tsdx build",
-    "test": "tsdx test",
-    "lint": "tsdx lint",
-    "prepare": "tsdx build"
+    "start": "bunchee --watch",
+    "build": "bunchee",
+    "test": "vitest run",
+    "lint": "oxlint src test",
+    "typecheck": "tsc --noEmit",
+    "prepare": "bunchee"
   },
-  "peerDependencies": {},
   "husky": {
     "hooks": {
-      "pre-commit": "tsdx lint"
+      "pre-commit": "pnpm lint"
     }
   },
   "prettier": {
@@ -29,14 +46,13 @@
     "singleQuote": true,
     "trailingComma": "es5"
   },
-  "name": "async-defer",
-  "author": "Kevin Pennarun",
-  "module": "dist/async-defer.esm.js",
   "devDependencies": {
+    "bunchee": "^7.2.0",
     "husky": "^9.1.7",
-    "np": "^10.2.0",
-    "tsdx": "^0.14.1",
-    "tslib": "^2.0.1",
-    "typescript": "^5.8.3"
-  }
+    "np": "^12.1.1",
+    "oxlint": "^1.98.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@12.30.1"
 }

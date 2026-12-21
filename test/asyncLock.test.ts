@@ -1,11 +1,9 @@
+import { describe, expect, it, vi } from 'vitest';
 import { AsyncLock } from '../src';
+import { settlesWithin } from './utils';
 
 describe('AsyncLock', () => {
-  it('should lock', async done => {
-    setTimeout(() => {
-      done();
-    }, 100);
-
+  it('should lock', async () => {
     const asyncLock = new AsyncLock();
 
     expect(asyncLock.status).toBeUndefined();
@@ -13,12 +11,10 @@ describe('AsyncLock', () => {
     asyncLock.lock('testId');
     expect(asyncLock.status).toEqual('PENDING');
 
-    await asyncLock.pending;
-
-    done('Should not resolve pending promise');
+    expect(await settlesWithin(asyncLock.pending, 100)).toBe(false);
   });
 
-  it('should unlock', async done => {
+  it('should unlock', async () => {
     const asyncLock = new AsyncLock();
     asyncLock.lock('testId');
     setTimeout(() => {
@@ -26,24 +22,21 @@ describe('AsyncLock', () => {
     }, 100);
 
     await asyncLock.pending;
-
-    done();
   });
 
-  it('should not allow to lock twice', async () => {
+  it('should not allow to lock twice', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const asyncLock = new AsyncLock();
     const firstLockResult = asyncLock.lock('testId');
     const secondLockResult = asyncLock.lock('testId');
 
     expect(firstLockResult).toBeTruthy();
     expect(secondLockResult).toBeFalsy();
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
   });
 
-  it('should not unlock if id is wrong', async done => {
-    setTimeout(() => {
-      done();
-    }, 100);
-
+  it('should not unlock if id is wrong', async () => {
     const asyncLock = new AsyncLock();
 
     expect(asyncLock.status).toBeUndefined();
@@ -52,9 +45,6 @@ describe('AsyncLock', () => {
     const unlockResult = asyncLock.unlock('wrongId');
 
     expect(unlockResult).toBeFalsy();
-
-    await asyncLock.pending;
-
-    done('Should not resolve pending promise');
+    expect(await settlesWithin(asyncLock.pending, 100)).toBe(false);
   });
 });
