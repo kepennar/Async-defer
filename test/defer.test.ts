@@ -1,17 +1,12 @@
+import { describe, expect, it } from 'vitest';
 import { Defer } from '../src';
+import { settlesWithin } from './utils';
 
 describe('Defer', () => {
-  it('should be pendable', async done => {
+  it('should be pendable', async () => {
     const defer = new Defer<string>();
-    const promise = defer.promise;
 
-    setTimeout(() => {
-      done();
-    }, 100);
-
-    await promise;
-
-    done('Promise should not be resolved ');
+    expect(await settlesWithin(defer.promise, 100)).toBe(false);
   });
 
   it('should be resolvable', async () => {
@@ -32,11 +27,8 @@ describe('Defer', () => {
     expect(defer.status).toEqual('PENDING');
 
     defer.reject('error');
-    try {
-      await defer.promise;
-    } catch (error) {
-      expect(defer.status).toEqual('REJECTED');
-      expect(error).toEqual('error');
-    }
+
+    await expect(defer.promise).rejects.toEqual('error');
+    expect(defer.status).toEqual('REJECTED');
   });
 });

@@ -28,8 +28,13 @@ jobs:
         env:
           CI: true
 
+      - name: Typecheck
+        run: pnpm typecheck
+        env:
+          CI: true
+
       - name: Test
-        run: pnpm test --ci --coverage --maxWorkers=2
+        run: pnpm test
         env:
           CI: true
 
