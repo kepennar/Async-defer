@@ -20,12 +20,19 @@ export class Defer<T> {
     if (!this._resolve) {
       throw new Error('No promise resolve in defer');
     }
+    if (this.status !== 'PENDING') {
+      // Already settled: the promise ignores further calls, so status must too
+      return;
+    }
     this._resolve(value);
     this.status = 'RESOLVED';
   }
   reject(reason: any) {
     if (!this._reject) {
       throw new Error('No promise reject in defer');
+    }
+    if (this.status !== 'PENDING') {
+      return;
     }
     this._reject(reason);
     this.status = 'REJECTED';
@@ -49,10 +56,13 @@ export class AsyncLock<T> {
 
   unlock(id: string, value?: T | PromiseLike<T>): boolean {
     if (this.lockId === id) {
+      // Capture this hold's defer and release the id now, so a repeated
+      // unlock is refused and a stale timer can't resolve a later lock.
+      const defer = this.defer;
+      this.lockId = null;
       setTimeout(() => {
         // Use a "setTimeout" to wait for next event loop tick
-        this.defer?.resolve(value);
-        this.lockId = null;
+        defer?.resolve(value);
       });
       return true;
     }
